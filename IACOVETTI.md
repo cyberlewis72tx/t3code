@@ -6,9 +6,9 @@ The fork exists to add screens to T3 Code for game-design work. Everything else 
 
 ## What goes where
 
-| In this fork                                                                                                   | In the workspace repo                                                                            |
-| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| UI that T3 has no extension point for: Chat/CLI view switch, Guide rail, board, trail and art panels, branding | Rules (AGENTS.md), skills, knowledge packs, MCP servers, workflows, preflight, guardrails, evals |
+| In this fork                                                                                                                                    | In the workspace repo                                                                                          |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| UI that T3 has no extension point for: Chat/CLI view switch, Guide rail, storyboard (board) view, Cleanup panel, trail and art panels, branding | Rules (AGENTS.md), `lanes.json`, skills, knowledge packs, MCP servers, workflows, preflight, guardrails, evals |
 
 Before adding code here, check whether it can be an MCP server (`mcpServers` in settings), a workflow (`~/.t3/workflows`), a skill, a project script in `t3.json`, or a local ACP provider. If it can, it belongs in the workspace repo.
 
