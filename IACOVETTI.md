@@ -27,11 +27,11 @@ Upstream's own CI runs on Blacksmith runners that this fork cannot use, so `.git
 
 ## Phone app
 
-`.github/workflows/iacovetti-android.yml` builds the Android app from `apps/mobile` as **Iacovetti Workspace** (`com.iacovetti.workspace`) and publishes `iacovetti-workspace.apk` to the `android-latest` release on every change to main. The fork's build has no T3 Connect, no over-the-air updates from T3's Expo project, no crash reporting and no verified links to T3's domains. It reaches hosts directly, for example over Tailscale, after pairing once with a code from the host.
+`.github/workflows/iacovetti-android.yml` builds the Android app from `apps/mobile` as **Iacovetti Workspace** (`com.iacovetti.workspace`) and uploads `iacovetti-workspace.apk` as a workflow artifact. The fork's build has no T3 Connect, no over-the-air updates from T3's Expo project, no crash reporting and no verified links to T3's domains. It reaches hosts directly, for example over Tailscale, after pairing once with a code from the host.
 
 ## Desktop apps
 
-`.github/workflows/iacovetti-desktop.yml` builds the Mac (Apple silicon DMG) and Windows (x64 installer) apps, unsigned, and publishes them to the `desktop-latest` release. Never copy `.env.example` into a build: it holds T3 Connect's relay and sign-in settings.
+`.github/workflows/iacovetti-desktop.yml` builds the Mac (Apple silicon DMG) and Windows (x64 installer) apps, unsigned, as workflow artifacts. Because this fork is public, main publishes the apps to the `desktop-latest` and `android-latest` releases only when the repository variable `IACOVETTI_PUBLISH_RELEASES` is `true`; it is unset until Scott decides to share builds publicly. Never copy `.env.example` into a build: it holds T3 Connect's relay and sign-in settings.
 
 ## Device addresses
 

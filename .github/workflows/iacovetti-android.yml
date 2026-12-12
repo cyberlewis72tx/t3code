@@ -1,7 +1,8 @@
 # Iacovetti fork: builds the Android app (apps/mobile) as an installable APK for Scott's phone.
 # No T3 Connect, update channel or crash reporting is configured, and Expo CLI telemetry is off.
-# Pull requests only upload the APK as a workflow artifact; main publishes it to the
-# `android-latest` release so the phone can download it directly.
+# Every run uploads the APK as a workflow artifact. Main publishes it to the public
+# `android-latest` release only when the repository variable IACOVETTI_PUBLISH_RELEASES is
+# "true": this fork is public, so releases stay off until Scott turns them on.
 name: Iacovetti Android app
 
 on:
@@ -82,7 +83,7 @@ jobs:
           retention-days: 14
 
       - name: Publish to the android-latest release
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && vars.IACOVETTI_PUBLISH_RELEASES == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

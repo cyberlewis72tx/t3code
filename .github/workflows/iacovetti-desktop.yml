@@ -1,8 +1,9 @@
 # Iacovetti fork: builds the desktop app for Scott's Mac (Apple silicon DMG) and PC (Windows x64
 # installer) on GitHub-hosted runners. Builds are unsigned and carry none of T3's release
 # configuration (no T3 Connect relay or sign-in keys; never copy .env.example in here).
-# Pull requests upload each installer as a workflow artifact; main also publishes it to the
-# `desktop-latest` prerelease so the machines can download it directly.
+# Every run uploads each installer as a workflow artifact. Main publishes it to the public
+# `desktop-latest` prerelease only when the repository variable IACOVETTI_PUBLISH_RELEASES is
+# "true": this fork is public, so releases stay off until Scott turns them on.
 name: Iacovetti desktop apps
 
 on:
@@ -126,7 +127,7 @@ jobs:
           retention-days: 14
 
       - name: Publish to the desktop-latest release
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && vars.IACOVETTI_PUBLISH_RELEASES == 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
