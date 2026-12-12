@@ -67,6 +67,7 @@ import {
 import { type ChatMessage, DEFAULT_INTERACTION_MODE } from "../../types";
 import { recordPromptSent } from "../GitHubStarPrompt";
 import { T3_STAR_PROMPT_ALLOWED } from "../../iacovetti/privacy";
+import { applyAutoRouting } from "../../iacovetti/autoRoutingSend";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { writeTextToClipboard } from "~/hooks/useCopyToClipboard";
 import { rememberCopiedComposerAttachments } from "~/lib/copiedComposerAttachments";
@@ -786,6 +787,15 @@ export function useComposerSend(input: ComposerSendInput) {
       notifyDirectAnnotationAttached();
       return;
     }
+    // iacovetti: in Auto mode a new thread starts on the routing table's top model.
+    sendCtx = applyAutoRouting(sendCtx, {
+      prompt: promptAtSend,
+      environmentId,
+      providerInstanceEntries,
+      composerDraftTarget,
+      isNewThread: isLocalDraftThread,
+      editingQueuedRun: queuedRunEdit.isEditing,
+    });
     const multipleModelSelections = sendCtx.multipleModelSelections;
     const approvalFeedbackTarget = pendingApprovalsRef.current.find(
       (approval) =>
