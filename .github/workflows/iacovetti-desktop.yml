@@ -48,7 +48,8 @@ jobs:
       matrix:
         include:
           - label: macOS (Apple silicon)
-            runner: macos-15
+            # The Apple Speech helper needs the macOS 26 SDK (Xcode 26).
+            runner: macos-26
             platform: mac
             target: dmg
             arch: arm64
@@ -80,6 +81,14 @@ jobs:
         uses: ./.github/actions/setup-ci-deps
         with:
           install-args: --filter=@t3tools/desktop... --filter=t3... --filter=@t3tools/web... --filter=@t3tools/scripts...
+
+      - name: Use Xcode 26
+        if: matrix.platform == 'mac'
+        shell: bash
+        run: |
+          xcode="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)"
+          if [[ -n "$xcode" ]]; then sudo xcode-select -s "$xcode"; fi
+          xcodebuild -version
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
