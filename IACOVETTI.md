@@ -24,3 +24,11 @@ Before adding code here, check whether it can be an MCP server (`mcpServers` in 
 `.github/workflows/iacovetti-upstream-sync.yml` merges upstream `main` into the `upstream-sync` branch every Monday and opens a pull request. Merge it with a merge commit, never a squash or rebase, so the next sync finds the shared history. It needs the `UPSTREAM_SYNC_TOKEN` secret.
 
 Upstream's own CI runs on Blacksmith runners that this fork cannot use, so `.github/workflows/iacovetti-ci.yml` runs the core typechecks, tests and build on GitHub-hosted runners.
+
+## Phone app
+
+`.github/workflows/iacovetti-android.yml` builds the Android app from `apps/mobile` as **Iacovetti Workspace** (`com.iacovetti.workspace`) and publishes `iacovetti-workspace.apk` to the `android-latest` release on every change to main. The fork's build has no T3 Connect, no over-the-air updates from T3's Expo project, no crash reporting and no verified links to T3's domains. It reaches hosts directly, for example over Tailscale, after pairing once with a code from the host.
+
+## Never install T3's own builds
+
+Don't install the `t3` CLI from npm or run `t3 update` / `t3 service install` from it. They download T3's official runtime from `pingdotgg/t3code` releases, which sends usage data to T3. Likewise, use this fork's apps instead of `app.t3.codes` or T3's store apps.
