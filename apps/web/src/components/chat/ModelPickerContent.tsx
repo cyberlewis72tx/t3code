@@ -75,6 +75,11 @@ import {
 } from "../../providerInstances";
 import { providerModelKey, sortProviderModelItems } from "../../modelOrdering";
 import { hasRuntimeModelCatalog } from "../../providerModels";
+import {
+  AutoRouteSummary,
+  autoRouteRowProps,
+  useAutoRouteHints,
+} from "../../iacovetti/AutoRouting";
 
 type ModelPickerItem = {
   slug: string;
@@ -632,6 +637,11 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     }
     return out;
   })();
+  // iacovetti: Auto routing colours the models for the composer's prompt.
+  const autoRouteHints = useAutoRouteHints(
+    flatModels.filter(matchesLockedProvider),
+    getModelDisabledReason,
+  );
 
   const subProvidersByInstance = new Map(
     instanceEntries.flatMap((entry) =>
@@ -898,6 +908,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     modelJumpLabelByKey,
     activeModelKey,
     selectedModelKeySet,
+    autoRouteHints, // iacovetti: recycled rows repaint when the ranking changes.
   };
 
   const onWindowKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -1140,6 +1151,8 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
               onMouseDown={(e) => e.stopPropagation()}
               onTouchStart={(e) => e.stopPropagation()}
             />
+            {/* iacovetti: what kind of ask Auto routing saw, and why. */}
+            <AutoRouteSummary hints={autoRouteHints} />
 
             <ModelPickerList
               listRef={modelListRef}
@@ -1240,6 +1253,8 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                     jumpLabel={modelJumpLabelByKey.get(modelKey) ?? null}
                     disabledReason={disabledReason}
                     onToggleFavorite={toggleFavorite}
+                    // iacovetti: Auto routing badge for this model.
+                    {...autoRouteRowProps(autoRouteHints, modelKey)}
                   />
                 );
               }}
