@@ -110,25 +110,29 @@ const TONE_VARIANTS = {
   best: "info",
   good: "success",
   ok: "warning",
-  poor: "label",
+  poor: "warning",
   avoid: "error",
 } as const satisfies Record<RouteTone, string>;
 
-// The theme has no orange, so Poor fit mixes its warning and error colours.
-const POOR_FIT_STYLE = {
-  "--label": "color-mix(in srgb, var(--color-warning), var(--color-error))",
-} as CSSProperties;
+// The theme's only warning colour is amber, which sits between yellow and orange, so OK and
+// Poor fit tint the warning badge to keep the blue, green, yellow, orange, red order readable.
+const TONE_STYLES: Partial<Record<RouteTone, CSSProperties>> = {
+  ok: {
+    "--warning": "var(--color-yellow-500)",
+    "--warning-foreground": "light-dark(var(--color-yellow-700), var(--color-yellow-400))",
+  } as CSSProperties,
+  poor: {
+    "--warning": "var(--color-orange-500)",
+    "--warning-foreground": "light-dark(var(--color-orange-700), var(--color-orange-400))",
+  } as CSSProperties,
+};
 
 export function AutoRouteBadge({ tone, why }: { tone: RouteTone; why: AutoRouteWhy }) {
   const m = useMessages();
   const reason = m(WHY_TEXT[why]);
+  const style = TONE_STYLES[tone];
   const badge = (
-    <Badge
-      size="sm"
-      variant={TONE_VARIANTS[tone]}
-      className="shrink-0"
-      {...(tone === "poor" ? { style: POOR_FIT_STYLE } : {})}
-    >
+    <Badge size="sm" variant={TONE_VARIANTS[tone]} className="shrink-0" {...(style && { style })}>
       {m(TONE_LABELS[tone])}
       <span className="sr-only">: {reason}</span>
     </Badge>
