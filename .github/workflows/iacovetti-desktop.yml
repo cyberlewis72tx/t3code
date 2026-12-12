@@ -98,6 +98,9 @@ jobs:
 
       - name: Build the desktop app
         shell: bash
+        env:
+          # T3's release pipeline packages fewer Windows files; this only relaxes its install-speed budget.
+          IACOVETTI_WINDOWS_PAYLOAD_FILE_LIMIT: "400"
         run: vp run dist:desktop:artifact --platform ${{ matrix.platform }} --target ${{ matrix.target }} --arch ${{ matrix.arch }} --output-dir iacovetti-desktop --verbose
 
       - name: Name the installer

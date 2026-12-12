@@ -4283,6 +4283,10 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
   }
 
   if (options.platform === "win") {
+    // iacovetti: fork builds package more Windows files than T3's release; the limit is only an install-speed budget.
+    const iacovettiFileLimit = yield* Config.Int("IACOVETTI_WINDOWS_PAYLOAD_FILE_LIMIT").pipe(
+      Config.option,
+    );
     yield* validateWindowsPackagedPayload({
       stageDistDir,
       appExecutableName: `${resolveDesktopProductName(appVersion)}.exe`,
@@ -4292,6 +4296,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
         platform: options.platform,
         runtimeArchivePath: options.wslRuntime,
       }),
+      ...(Option.isSome(iacovettiFileLimit) ? { fileLimit: iacovettiFileLimit.value } : {}),
       verbose: options.verbose,
     });
   }

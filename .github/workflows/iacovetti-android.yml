@@ -24,9 +24,11 @@ on:
 permissions:
   contents: read
 
+# A newer push waits for the running build instead of cancelling it: each build takes ~30 minutes
+# and yields an installable APK.
 concurrency:
   group: iacovetti-android-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   apk:
