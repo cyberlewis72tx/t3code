@@ -31,6 +31,7 @@ import * as ServerSettings from "../serverSettings.ts";
 import { isSpeechPlatformSupported } from "../speech/platform.ts";
 import { resolveServerEnvironmentLabel } from "./ServerEnvironmentLabel.ts";
 import { detectServerEnvironmentMachineKind } from "./ServerEnvironmentMachine.ts";
+import { T3_TRIAGE_ALLOWED } from "../iacovetti/privacy.ts";
 
 export class ServerEnvironmentIdPersistenceError extends Schema.TaggedError<ServerEnvironmentIdPersistenceError>()(
   "ServerEnvironmentIdPersistenceError",
@@ -292,7 +293,8 @@ export const make = Effect.gen(function* () {
       projectOrganization: true,
       ignoredFileListing: true,
       ignoredFileSearch: true,
-      triage: true,
+      // iacovetti: no triage, which reports problems to T3 (see iacovetti/privacy.ts).
+      ...(T3_TRIAGE_ALLOWED ? { triage: true } : {}),
       oneTimeSchedules: true,
       freshContext: true,
       scheduledTaskThreadModes: true,
