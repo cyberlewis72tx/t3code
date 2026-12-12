@@ -66,6 +66,7 @@ import {
 } from "../../composer-logic";
 import { type ChatMessage, DEFAULT_INTERACTION_MODE } from "../../types";
 import { recordPromptSent } from "../GitHubStarPrompt";
+import { T3_STAR_PROMPT_ALLOWED } from "../../iacovetti/privacy";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { writeTextToClipboard } from "~/hooks/useCopyToClipboard";
 import { rememberCopiedComposerAttachments } from "~/lib/copiedComposerAttachments";
@@ -1761,7 +1762,8 @@ export function useComposerSend(input: ComposerSendInput) {
           if (submissionIntent === "background") handleNewThreadInActiveProject();
           else advanceToNextThread?.();
         }
-        void recordPromptSent(environmentId);
+        // iacovetti: no star prompt, so nothing looks up T3's repository with the user's account.
+        if (T3_STAR_PROMPT_ALLOWED) void recordPromptSent(environmentId);
       }
     }
 
