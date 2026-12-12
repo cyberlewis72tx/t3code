@@ -37,6 +37,20 @@ Upstream's own CI runs on Blacksmith runners that this fork cannot use, so `.git
 
 This repository is public. Keep tailnet names, device addresses and pairing links out of it; each device keeps them in its own settings after pairing.
 
+## Lock each host
+
+T3's managed policy file turns off everything that could reach T3 on a host: update checks (an update would install T3's official runtime from npm), T3 Connect and analytics. Save this as `/Library/Application Support/T3Code/policy.json` on a Mac or `C:\Program Files\T3Code\policy.json` on Windows, with admin rights and no byte-order mark:
+
+```json
+{
+  "schemaVersion": 1,
+  "organization": "Iacovetti",
+  "limits": { "connect": false, "telemetry": false, "updates": { "mode": "off" } }
+}
+```
+
+Check a copy first with `node apps/server/src/bin.ts policy check <file>` (run from `apps/server`): the app refuses to start with a file it cannot read. The app then shows "Managed by Iacovetti" beside the locked controls. Delete the file to undo. Phones and tablets only connect to hosts, so they need no policy.
+
 ## Never install T3's own builds
 
 Don't install the `t3` CLI from npm or run `t3 update` / `t3 service install` from it. They download T3's official runtime from `pingdotgg/t3code` releases, which sends usage data to T3. Likewise, use this fork's apps instead of `app.t3.codes` or T3's store apps.
