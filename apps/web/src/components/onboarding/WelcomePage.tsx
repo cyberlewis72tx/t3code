@@ -129,6 +129,7 @@ import { WorkspacePageHeader } from "../WorkspacePageHeader";
 import { cn } from "../../lib/utils";
 import { formatRelativeTime } from "../../timestampFormat";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { T3_TELEMETRY_ALLOWED } from "../../iacovetti/privacy";
 
 const AGENT_ONBOARDING_THREAD_ID = ThreadId.make("onboarding-agent-setup");
 const SCAN_LIMIT_MESSAGE = msg(
@@ -370,7 +371,8 @@ export function WelcomePage({
                 </Button>
               </div>
             </div>
-            <TelemetryNotice environmentId={environmentId} />
+            {/* iacovetti: no usage data goes to T3 */}
+            {T3_TELEMETRY_ALLOWED ? <TelemetryNotice environmentId={environmentId} /> : null}
           </div>
         </div>
       </div>
