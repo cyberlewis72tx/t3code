@@ -487,8 +487,10 @@ const config: ExpoConfig = {
       tracesDataset: repoEnv.EXPO_PUBLIC_OTLP_TRACES_DATASET ?? null,
       tracesToken: repoEnv.EXPO_PUBLIC_OTLP_TRACES_TOKEN ?? null,
     },
-    // iacovetti: not linked to T3's EAS project, so Observe has nowhere to send crash data.
+    // iacovetti: not T3's EAS project. expo-observe will not start without an id (the app then
+    // opens blank), so this nil id stands in; without a relay its endpoint never resolves.
     eas: {
+      projectId: "00000000-0000-0000-0000-000000000000",
       observe: { endpointUrl: observeEndpointUrl },
     },
   },
