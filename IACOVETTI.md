@@ -29,6 +29,14 @@ Upstream's own CI runs on Blacksmith runners that this fork cannot use, so `.git
 
 `.github/workflows/iacovetti-android.yml` builds the Android app from `apps/mobile` as **Iacovetti Workspace** (`com.iacovetti.workspace`) and publishes `iacovetti-workspace.apk` to the `android-latest` release on every change to main. The fork's build has no T3 Connect, no over-the-air updates from T3's Expo project, no crash reporting and no verified links to T3's domains. It reaches hosts directly, for example over Tailscale, after pairing once with a code from the host.
 
+## Desktop apps
+
+`.github/workflows/iacovetti-desktop.yml` builds the Mac (Apple silicon DMG) and Windows (x64 installer) apps, unsigned, and publishes them to the `desktop-latest` release. Never copy `.env.example` into a build: it holds T3 Connect's relay and sign-in settings.
+
+## Device addresses
+
+This repository is public. Keep tailnet names, device addresses and pairing links out of it; each device keeps them in its own settings after pairing.
+
 ## Never install T3's own builds
 
 Don't install the `t3` CLI from npm or run `t3 update` / `t3 service install` from it. They download T3's official runtime from `pingdotgg/t3code` releases, which sends usage data to T3. Likewise, use this fork's apps instead of `app.t3.codes` or T3's store apps.
