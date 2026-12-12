@@ -1,0 +1,143 @@
+# Iacovetti fork: builds the desktop app for Scott's Mac (Apple silicon DMG) and PC (Windows x64
+# installer) on GitHub-hosted runners. Builds are unsigned and carry none of T3's release
+# configuration (no T3 Connect relay or sign-in keys; never copy .env.example in here).
+# Every run uploads each installer as a workflow artifact. Main publishes it to the public
+# `desktop-latest` prerelease only when the repository variable IACOVETTI_PUBLISH_RELEASES is
+# "true": this fork is public, so releases stay off until Scott turns them on.
+name: Iacovetti desktop apps
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/desktop/**"
+      - "apps/server/**"
+      - "apps/web/**"
+      - "packages/**"
+      - "native/**"
+      - "assets/**"
+      - "scripts/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/iacovetti-desktop.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/desktop/**"
+      - "apps/server/**"
+      - "apps/web/**"
+      - "packages/**"
+      - "native/**"
+      - "assets/**"
+      - "scripts/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/iacovetti-desktop.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iacovetti-desktop-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    name: Build ${{ matrix.label }}
+    if: github.repository == 'cyberlewis72tx/t3code'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: macOS (Apple silicon)
+            # The Apple Speech helper needs the macOS 26 SDK (Xcode 26).
+            runner: macos-26
+            platform: mac
+            target: dmg
+            arch: arm64
+            rust_target: aarch64-apple-darwin
+            extension: dmg
+            asset: iacovetti-workspace-mac-arm64.dmg
+          - label: Windows x64
+            runner: windows-2025
+            platform: win
+            target: nsis
+            arch: x64
+            rust_target: x86_64-pc-windows-msvc
+            extension: exe
+            asset: iacovetti-workspace-windows-x64-setup.exe
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          sparse-checkout: |
+            /*
+            !/.repos/
+          sparse-checkout-cone-mode: false
+
+      - name: Setup Vite+
+        uses: ./.github/actions/setup-ci-deps
+        with:
+          install-args: --filter=@t3tools/desktop... --filter=t3... --filter=@t3tools/web... --filter=@t3tools/scripts...
+
+      - name: Use Xcode 26
+        if: matrix.platform == 'mac'
+        shell: bash
+        run: |
+          xcode="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)"
+          if [[ -n "$xcode" ]]; then sudo xcode-select -s "$xcode"; fi
+          xcodebuild -version
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: stable
+          targets: ${{ matrix.rust_target }}
+
+      - name: Build the desktop app
+        shell: bash
+        env:
+          # T3's release pipeline packages fewer Windows files; this only relaxes its install-speed budget.
+          IACOVETTI_WINDOWS_PAYLOAD_FILE_LIMIT: "400"
+        run: vp run dist:desktop:artifact --platform ${{ matrix.platform }} --target ${{ matrix.target }} --arch ${{ matrix.arch }} --output-dir iacovetti-desktop --verbose
+
+      - name: Name the installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          installers=(iacovetti-desktop/*.${{ matrix.extension }})
+          if [[ ${#installers[@]} -ne 1 ]]; then
+            ls -la iacovetti-desktop
+            echo "::error::Expected exactly one .${{ matrix.extension }} installer."
+            exit 1
+          fi
+          mkdir -p iacovetti-upload
+          cp "${installers[0]}" "iacovetti-upload/${{ matrix.asset }}"
+
+      - name: Upload the installer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.asset }}
+          path: iacovetti-upload/${{ matrix.asset }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish to the desktop-latest release
+        if: github.event_name != 'pull_request' && vars.IACOVETTI_PUBLISH_RELEASES == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! gh release view desktop-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # Both builds may get here at once; the loser's create fails and it just uploads.
+            gh release create desktop-latest --repo "$GITHUB_REPOSITORY" --prerelease \
+              --title "Iacovetti Workspace desktop (latest build)" \
+              --notes "Unsigned builds from this fork. Mac: Apple silicon. Windows: x64; SmartScreen may ask you to choose More info, then Run anyway." \
+              || true
+          fi
+          gh release upload desktop-latest "iacovetti-upload/${{ matrix.asset }}" --repo "$GITHUB_REPOSITORY" --clobber

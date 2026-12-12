@@ -2808,8 +2808,8 @@ export function resolvePackageManagerUserAgent(packageManager: string): string {
 
 export function resolveDesktopProductName(version: string): string {
   return resolveDesktopUpdateChannel(version) === "nightly"
-    ? "T3 Code (Nightly)"
-    : (desktopPackageJson.productName ?? "T3 Code");
+    ? "Iacovetti Workspace (Nightly)"
+    : (desktopPackageJson.productName ?? "Iacovetti Workspace");
 }
 
 export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
@@ -4283,6 +4283,10 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
   }
 
   if (options.platform === "win") {
+    // iacovetti: fork builds package more Windows files than T3's release; the limit is only an install-speed budget.
+    const iacovettiFileLimit = yield* Config.Int("IACOVETTI_WINDOWS_PAYLOAD_FILE_LIMIT").pipe(
+      Config.option,
+    );
     yield* validateWindowsPackagedPayload({
       stageDistDir,
       appExecutableName: `${resolveDesktopProductName(appVersion)}.exe`,
@@ -4292,6 +4296,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
         platform: options.platform,
         runtimeArchivePath: options.wslRuntime,
       }),
+      ...(Option.isSome(iacovettiFileLimit) ? { fileLimit: iacovettiFileLimit.value } : {}),
       verbose: options.verbose,
     });
   }

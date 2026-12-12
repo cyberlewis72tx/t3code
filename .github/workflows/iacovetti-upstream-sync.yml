@@ -1,0 +1,77 @@
+# Iacovetti fork: weekly merge of pingdotgg/t3code main into the `upstream-sync`
+# branch, opened as a pull request so the fork CI checks it before Scott merges.
+# Needs the UPSTREAM_SYNC_TOKEN secret: GITHUB_TOKEN cannot push upstream's
+# workflow-file changes, and pull requests it opens do not start CI.
+name: Iacovetti upstream sync
+
+on:
+  schedule:
+    - cron: "0 13 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iacovetti-upstream-sync
+
+jobs:
+  sync:
+    name: Merge upstream main
+    if: github.repository == 'cyberlewis72tx/t3code'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Require sync token
+        env:
+          TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
+        run: |
+          if test -z "$TOKEN"; then
+            echo "::error::Add a repository secret UPSTREAM_SYNC_TOKEN (fine-grained token on this repo with Contents, Pull requests and Workflows: read and write)."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
+
+      - name: Merge upstream
+        id: merge
+        run: |
+          git config user.name "iacovetti-sync[bot]"
+          git config user.email "iacovetti-sync@users.noreply.github.com"
+          git remote add upstream https://github.com/pingdotgg/t3code.git
+          git fetch --no-tags upstream main
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "Fork main already contains upstream main."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git checkout -B upstream-sync
+          if ! git merge --no-edit upstream/main; then
+            echo "::error::Upstream merge conflicts in:"
+            git diff --name-only --diff-filter=U
+            git merge --abort
+            exit 1
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "upstream_sha=$(git rev-parse --short upstream/main)" >> "$GITHUB_OUTPUT"
+
+      # The branch is rebuilt from main each run; fixes belong in a PR to main.
+      - name: Push and open pull request
+        if: steps.merge.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
+          UPSTREAM_SHA: ${{ steps.merge.outputs.upstream_sha }}
+        run: |
+          git push --force origin upstream-sync
+          open="$(gh api "repos/$GITHUB_REPOSITORY/pulls?head=${GITHUB_REPOSITORY_OWNER}:upstream-sync&state=open" --jq 'length')"
+          if test "$open" = "0"; then
+            gh api "repos/$GITHUB_REPOSITORY/pulls" \
+              -f title="chore: sync upstream T3 Code ($UPSTREAM_SHA)" \
+              -f head=upstream-sync -f base=main \
+              -f body="Weekly merge of pingdotgg/t3code main. Merge with a merge commit (not squash) so the next sync finds the shared history. Iacovetti CI runs tests and typechecks on this PR."
+          fi
