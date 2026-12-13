@@ -144,6 +144,7 @@ import { useUpdateEverythingRun } from "../sidebar/updateEverythingRun";
 import { awaitsTrackSwitch, channelSwitchLabel } from "../sidebar/updateEverything.logic";
 import { isHostedByThisApp } from "../sidebar/useUpdateEverything";
 import { T3_TELEMETRY_ALLOWED } from "../../iacovetti/privacy";
+import { AutoRoutingSettingsRow } from "../../iacovetti/AutoRoutingSettings";
 
 const RESPONSE_STREAMING_MODE_LABELS: Record<ResponseStreamingMode, string> = {
   turn: msg("Wait for the full response"),
@@ -1378,6 +1379,8 @@ export function ChatSettingsPanel() {
             </Select>
           }
         />
+        {/* iacovetti: Off / Suggest / Auto model routing, saved on this device. */}
+        <AutoRoutingSettingsRow />
         <AdvancedSettings targetIds={[setting("skills-in-slash-menu").id]}>
           <SettingsRow
             {...setting("skills-in-slash-menu")}

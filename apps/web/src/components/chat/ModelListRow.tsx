@@ -11,6 +11,8 @@ import { cn } from "~/lib/utils";
 import { modelPickerModelKey } from "./modelPickerKeys";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { AutoRouteBadge, type AutoRouteWhy } from "../../iacovetti/AutoRouting";
+import type { RouteTone } from "../../iacovetti/autoRouting";
 
 export const ModelListRow = memo(function ModelListRow(props: {
   index: number;
@@ -34,6 +36,9 @@ export const ModelListRow = memo(function ModelListRow(props: {
   jumpLabel?: string | null;
   disabledReason?: string | null;
   onToggleFavorite: (instanceId: ProviderInstanceId, slug: string) => void;
+  // iacovetti: Auto routing's colour for this model, with its reason.
+  autoRouteTone?: RouteTone | undefined;
+  autoRouteWhy?: AutoRouteWhy | undefined;
 }) {
   const gt = useGT();
   const model = {
@@ -94,6 +99,10 @@ export const ModelListRow = memo(function ModelListRow(props: {
           >
             {gt({ context: "badge on a newly added model" })`New`}
           </span>
+        ) : null}
+        {/* iacovetti: Auto routing badge. */}
+        {props.autoRouteTone && props.autoRouteWhy ? (
+          <AutoRouteBadge tone={props.autoRouteTone} why={props.autoRouteWhy} />
         ) : null}
         {props.unavailable ? (
           <Badge variant="outline" size="sm">
