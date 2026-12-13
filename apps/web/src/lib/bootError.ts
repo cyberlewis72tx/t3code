@@ -1,4 +1,6 @@
 import type { DesktopBridge, DesktopUpdateState } from "@t3tools/contracts";
+// iacovetti: no T3 help paths on this page.
+import { T3_SUPPORT_LINKS_ALLOWED } from "../iacovetti/privacy";
 
 const FALLBACK_TRIAGE_COMMAND = "npx t3 triage";
 const DOWNLOAD_URL = "https://t3.codes/download";
@@ -277,7 +279,8 @@ export function showBootError(error: unknown) {
   };
 
   const message = element("div", {}, [
-    element("h1", { textContent: "T3 Code failed to start" }),
+    // iacovetti: index.html and the desktop preload set the title to this build's app name.
+    element("h1", { textContent: `${document.title || "T3 Code"} failed to start` }),
     element("p", {
       textContent: offline
         ? "This browser appears to be offline. Check the connection, then reload."
@@ -325,7 +328,10 @@ export function showBootError(error: unknown) {
       },
     ),
   );
-  void resolveTriageCommand(bridge).then((value) => (command.textContent = value));
+  // iacovetti: the triage command is hidden, so there is nothing to resolve.
+  if (T3_SUPPORT_LINKS_ALLOWED) {
+    void resolveTriageCommand(bridge).then((value) => (command.textContent = value));
+  }
 
   let report = "(no error message)";
   try {
@@ -362,7 +368,8 @@ export function showBootError(error: unknown) {
 
   const more = element("details", { open: isRepeatFailure(Date.now()) }, [
     element("summary", { textContent: "More options if it keeps failing" }),
-    ...(bridge
+    // iacovetti: T3_SUPPORT_LINKS_ALLOWED hides the T3 download, triage command and bug link.
+    ...(bridge && T3_SUPPORT_LINKS_ALLOWED
       ? [
           link(
             nightly ? `${DOWNLOAD_URL}?channel=nightly` : DOWNLOAD_URL,
@@ -372,13 +379,17 @@ export function showBootError(error: unknown) {
           ),
         ]
       : []),
-    element("div", {}, [
-      element("p", {
-        textContent:
-          "Run this on the computer that runs T3 Code. Your agent can check the local logs and help you file a bug report.",
-      }),
-      element("div", { id: "boot-error-command" }, [command, copyCommand]),
-    ]),
+    ...(T3_SUPPORT_LINKS_ALLOWED
+      ? [
+          element("div", {}, [
+            element("p", {
+              textContent:
+                "Run this on the computer that runs T3 Code. Your agent can check the local logs and help you file a bug report.",
+            }),
+            element("div", { id: "boot-error-command" }, [command, copyCommand]),
+          ]),
+        ]
+      : []),
     element("div", {}, [
       details,
       element("p", {
@@ -386,7 +397,7 @@ export function showBootError(error: unknown) {
       }),
       element("div", { id: "boot-error-report" }, [
         copyDetails,
-        link(issue.href, "File a bug report on GitHub"),
+        ...(T3_SUPPORT_LINKS_ALLOWED ? [link(issue.href, "File a bug report on GitHub")] : []),
       ]),
     ]),
   ]);
