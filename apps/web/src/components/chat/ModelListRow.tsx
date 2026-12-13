@@ -11,7 +11,7 @@ import { cn } from "~/lib/utils";
 import { modelPickerModelKey } from "./modelPickerKeys";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-import { AutoRouteBadge, type AutoRouteWhy } from "../../iacovetti/AutoRouting";
+import { AutoRouteBadge, type AutoRouteWhy } from "../../iacovetti/AutoRoutingPicker";
 import type { RouteTone } from "../../iacovetti/autoRouting";
 
 export const ModelListRow = memo(function ModelListRow(props: {
