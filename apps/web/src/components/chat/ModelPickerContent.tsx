@@ -79,7 +79,7 @@ import {
   AutoRouteSummary,
   autoRouteRowProps,
   useAutoRouteHints,
-} from "../../iacovetti/AutoRouting";
+} from "../../iacovetti/AutoRoutingPicker";
 
 type ModelPickerItem = {
   slug: string;
